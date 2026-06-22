@@ -44,4 +44,6 @@ const hint=document.getElementById('hint');
 const API_BASE="https://m9t44d3y.us-east.insforge.app";
 const API_KEY="ik_9facae485161f07bd06dc81baa8790af";
 const API_HEADERS={Authorization:`Bearer ${API_KEY}`,"Content-Type":"application/json",Prefer:"return=representation"};
+
+let state={items:[],connections:[]};let boardId=null;let itemEls={};let connectMode=false;let armedPinId=null;let nextZ=10;let saveTimer=null;let pendingPhotoId=null;
 </script>
