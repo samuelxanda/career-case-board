@@ -1,7 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="theme-color" content="#6a4426"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.json"><title>Career Case Board</title><style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-html,body{background:#2b1d12;height:100%;}
-body{font-family:'Courier New',Courier,monospace;overflow:hidden;display:flex;flex-direction:column;height:100vh;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}html,body{background:#2b1d12;height:100%;}body{font-family:'Courier New',Courier,monospace;overflow:hidden;display:flex;flex-direction:column;height:100vh;}
 #toolbar{background:linear-gradient(180deg,#6a4426,#54341c);padding:10px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,0.4);z-index:50;position:relative;}
 .btn{background:#e9dcc0;color:#2b2118;border:1px solid #b8a064;border-radius:4px;padding:8px 12px;font-family:'Courier New',Courier,monospace;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:0.5px;box-shadow:0 2px 4px rgba(0,0,0,0.3);white-space:nowrap;}
 .btn:active{transform:translateY(1px);}
@@ -12,12 +10,10 @@ body{font-family:'Courier New',Courier,monospace;overflow:hidden;display:flex;fl
 #board{position:relative;width:1300px;height:1900px;background-color:#c49a6c;background-image:radial-gradient(circle at 12px 18px,rgba(90,58,28,0.18) 1.5px,transparent 2.5px),radial-gradient(circle at 55px 70px,rgba(90,58,28,0.15) 1.5px,transparent 2.5px),radial-gradient(circle at 90px 30px,rgba(90,58,28,0.13) 1px,transparent 2px),radial-gradient(circle at 30px 95px,rgba(90,58,28,0.16) 1px,transparent 2px);background-size:110px 110px;box-shadow:inset 0 0 80px rgba(0,0,0,0.35);}
 svg#strings{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:5;}
 svg#strings .hit{pointer-events:auto;cursor:pointer;}
-.item{position:absolute;touch-action:none;cursor:grab;user-select:none;}
-.item.dragging{cursor:grabbing;}
+.item{position:absolute;touch-action:none;cursor:grab;user-select:none;}.item.dragging{cursor:grabbing;}
 .pin{position:absolute;top:-9px;left:50%;transform:translateX(-50%);width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a70,#a4231c);box-shadow:0 3px 4px rgba(0,0,0,0.45);z-index:10;cursor:crosshair;}
 .pin.armed{box-shadow:0 0 0 4px rgba(255,215,0,0.7),0 3px 4px rgba(0,0,0,0.45);}
-.closeBtn{position:absolute;top:-10px;right:-10px;width:22px;height:22px;border-radius:50%;background:#2b1d12;color:#e9dcc0;font-size:13px;line-height:22px;text-align:center;cursor:pointer;z-index:11;box-shadow:0 2px 4px rgba(0,0,0,0.4);display:none;}
-.item:hover .closeBtn{display:block;}
+.closeBtn{position:absolute;top:-10px;right:-10px;width:22px;height:22px;border-radius:50%;background:#2b1d12;color:#e9dcc0;font-size:13px;line-height:22px;text-align:center;cursor:pointer;z-index:11;box-shadow:0 2px 4px rgba(0,0,0,0.4);display:none;}.item:hover .closeBtn{display:block;}
 .note{background:#f7e07d;padding:14px 16px;width:190px;box-shadow:0 6px 12px rgba(0,0,0,0.3);font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive;color:#332b00;font-size:14px;line-height:1.4;}
 .card{background:#f5f0e1;padding:12px;width:200px;box-shadow:0 6px 12px rgba(0,0,0,0.3);}
 .card .tagline{font-size:10px;color:#a4231c;letter-spacing:1px;font-weight:700;margin-bottom:4px;}
@@ -28,7 +24,7 @@ svg#strings .hit{pointer-events:auto;cursor:pointer;}
 .photo .img-slot img{width:100%;height:100%;object-fit:cover;}
 .photo .cap{font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive;font-weight:700;text-align:center;margin-top:8px;outline:none;}
 .photo .role{font-size:10px;text-align:center;color:#a4231c;letter-spacing:1px;margin-top:2px;outline:none;}
-[contenteditable=true]{cursor:text;}
-[contenteditable=true]:focus{background:rgba(255,255,255,0.4);}
+[contenteditable=true]{cursor:text;}[contenteditable=true]:focus{background:rgba(255,255,255,0.4);}
 .hint{position:absolute;bottom:14px;left:14px;right:14px;background:rgba(0,0,0,0.55);color:#e9dcc0;font-size:11px;padding:8px 12px;border-radius:4px;z-index:20;pointer-events:none;}
-</style></head><body></body></html>
+</style></head><body>
+<div id="toolbar"><button class="btn" id="addPhoto">+ Photo</button><button class="btn" id="addNote">+ Note</button><button class="btn" id="addCard">+ Card</button><button class="btn" id="connectBtn">🔗 Connect: OFF</button><button class="btn danger" id="resetBtn">Reset Board</button><span id="status">Loading…</span></div></body></html>
