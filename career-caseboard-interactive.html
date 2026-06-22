@@ -46,4 +46,7 @@ const API_KEY="ik_9facae485161f07bd06dc81baa8790af";
 const API_HEADERS={Authorization:`Bearer ${API_KEY}`,"Content-Type":"application/json",Prefer:"return=representation"};
 
 let state={items:[],connections:[]};let boardId=null;let itemEls={};let connectMode=false;let armedPinId=null;let nextZ=10;let saveTimer=null;let pendingPhotoId=null;
+
+function uid(){return "i"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function setStatus(t){statusEl.textContent=t;}
 </script>
