@@ -58,4 +58,6 @@ async function saveBoardToAPI(){try{saveToLocal(state);if(boardId){const r=await
 function scheduleSave(){setStatus("Saving...");clearTimeout(saveTimer);saveTimer=setTimeout(saveBoardToAPI,800)}
 
 const DEFAULT_BOARD={items:[{id:"dream",type:"card",x:480,y:60,title:"THE DREAM",tag:"NORTH STAR",body:"Tap to edit now describe the goal"},{id:"note1",type:"note",x:80,y:90,text:"Tap any text to edit. Drag me."},{id:"card1",type:"card",x:80,y:280,title:"LEAD 01",tag:"RESEARCH",body:"Map the role, the path, the gaps."}],connections:[]};
+
+async function loadState(){try{setStatus("Loading...");const r=await fetch(`${API_BASE}/api/database/records/boards?order=created_at.desc&limit=1`,{headers:{Authorization:`Bearer ${API_KEY}`}});const b=await r.json();if(b&&b.length>0){boardId=b[0].id;state=b[0].data||{items:[],connections:[]};if(!state.items)state.items=[];if(!state.connections)state.connections=[]}else{const bk=loadLocalBackup();state=bk||DEFAULT_BOARD}}catch(e){console.warn("API load failed:",e);const bk=loadLocalBackup();state=bk||DEFAULT_BOARD}renderAll();setStatus("Ready")}
 </script>
