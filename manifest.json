@@ -1,0 +1,24 @@
+{
+  "name": "Career Case Board",
+  "short_name": "Case Board",
+  "description": "Interactive career planning corkboard — map your goals, notes, and connections",
+  "start_url": "career-caseboard-interactive.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#2b1d12",
+  "theme_color": "#6a4426",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='24' fill='%236a4426'/%3E%3Ccircle cx='96' cy='72' r='20' fill='%23a4231c'/%3E%3Crect x='56' y='100' width='80' height='60' rx='6' fill='%23f5f0e1'/%3E%3Ccircle cx='76' cy='108' r='6' fill='%23ff8a70'/%3E%3Cline x1='96' y1='92' x2='96' y2='100' stroke='%23a4231c' stroke-width='2'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='48' fill='%236a4426'/%3E%3Ccircle cx='256' cy='180' r='48' fill='%23a4231c'/%3E%3Crect x='148' y='256' width='216' height='160' rx='12' fill='%23f5f0e1'/%3E%3Ccircle cx='200' cy='280' r='14' fill='%23ff8a70'/%3E%3Cline x1='256' y1='228' x2='256' y2='256' stroke='%23a4231c' stroke-width='4'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
