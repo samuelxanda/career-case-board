@@ -52,4 +52,6 @@ function setStatus(t){statusEl.textContent=t;}
 
 function saveToLocal(d){try{localStorage.setItem("caseboard_backup",JSON.stringify(d))}catch(e){}}
 function loadLocalBackup(){try{const r=localStorage.getItem("caseboard_backup");if(r){const p=JSON.parse(r);if(p&&p.items)return p}}catch(e){}return null}
+
+async function saveBoardToAPI(){try{saveToLocal(state);if(boardId){const r=await fetch(`${API_BASE}/api/database/records/boards?id=eq.${boardId}`,{method:"PATCH",headers:API_HEADERS,body:JSON.stringify({data:state,updated_at:new Date().toISOString()})});if(!r.ok)throw new Error("PATCH failed: "+r.status)}else{const r=await fetch(`${API_BASE}/api/database/records/boards`,{method:"POST",headers:API_HEADERS,body:JSON.stringify([{data:state}])});if(!r.ok)throw new Error("POST failed: "+r.status);const c=await r.json();if(c&&c.length>0)boardId=c[0].id}setStatus("Saved")}catch(e){console.error("Save error:",e);setStatus("Saved locally (offline)")}}
 </script>
