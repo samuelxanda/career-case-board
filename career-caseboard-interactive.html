@@ -62,4 +62,6 @@ const DEFAULT_BOARD={items:[{id:"dream",type:"card",x:480,y:60,title:"THE DREAM"
 async function loadState(){try{setStatus("Loading...");const r=await fetch(`${API_BASE}/api/database/records/boards?order=created_at.desc&limit=1`,{headers:{Authorization:`Bearer ${API_KEY}`}});const b=await r.json();if(b&&b.length>0){boardId=b[0].id;state=b[0].data||{items:[],connections:[]};if(!state.items)state.items=[];if(!state.connections)state.connections=[]}else{const bk=loadLocalBackup();state=bk||DEFAULT_BOARD}}catch(e){console.warn("API load failed:",e);const bk=loadLocalBackup();state=bk||DEFAULT_BOARD}renderAll();setStatus("Ready")}
 
 function renderAll(){board.innerHTML="";svg.innerHTML="";board.appendChild(svg);itemEls={};state.items.forEach(createItemEl);redrawLines()}
+
+function createItemEl(item){const el=document.createElement("div");el.className="item "+item.type;el.style.left=item.x+"px";el.style.top=item.y+"px";el.style.zIndex=nextZ++;el.dataset.id=item.id;const pin=document.createElement("div");pin.className="pin";pin.addEventListener("click",e=>{e.stopPropagation();if(!connectMode)return;handlePinClick(item.id,pin)});el.appendChild(pin);const cb=document.createElement("div");cb.className="closeBtn";cb.textContent="u00d7";cb.addEventListener("click",e=>{e.stopPropagation();deleteItem(item.id)});el.appendChild(cb);
 </script>
