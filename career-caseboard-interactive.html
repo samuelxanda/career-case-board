@@ -49,4 +49,7 @@ let state={items:[],connections:[]};let boardId=null;let itemEls={};let connectM
 
 function uid(){return "i"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 function setStatus(t){statusEl.textContent=t;}
+
+function saveToLocal(d){try{localStorage.setItem("caseboard_backup",JSON.stringify(d))}catch(e){}}
+function loadLocalBackup(){try{const r=localStorage.getItem("caseboard_backup");if(r){const p=JSON.parse(r);if(p&&p.items)return p}}catch(e){}return null}
 </script>
