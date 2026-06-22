@@ -30,3 +30,13 @@ svg#strings .hit{pointer-events:auto;cursor:pointer;}
 <div id="toolbar"><button class="btn" id="addPhoto">+ Photo</button><button class="btn" id="addNote">+ Note</button><button class="btn" id="addCard">+ Card</button><button class="btn" id="connectBtn">🔗 Connect: OFF</button><button class="btn danger" id="resetBtn">Reset Board</button><span id="status">Loading…</span></div>
 <div id="wrapper"><div id="board"><svg id="strings"></svg></div><div class="hint" id="hint">Drag anything to move it. Tap "Connect", then tap two red pins to string them together.</div></div><input type="file" id="fileInput" accept="image/*" style="display:none">
 </body></html>
+
+<script>
+const board=document.getElementById('board');
+const svg=document.getElementById('strings');
+const wrapper=document.getElementById('wrapper');
+const statusEl=document.getElementById('status');
+const connectBtn=document.getElementById('connectBtn');
+const fileInput=document.getElementById('fileInput');
+const hint=document.getElementById('hint');
+</script>
