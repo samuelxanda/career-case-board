@@ -56,4 +56,6 @@ function loadLocalBackup(){try{const r=localStorage.getItem("caseboard_backup");
 async function saveBoardToAPI(){try{saveToLocal(state);if(boardId){const r=await fetch(`${API_BASE}/api/database/records/boards?id=eq.${boardId}`,{method:"PATCH",headers:API_HEADERS,body:JSON.stringify({data:state,updated_at:new Date().toISOString()})});if(!r.ok)throw new Error("PATCH failed: "+r.status)}else{const r=await fetch(`${API_BASE}/api/database/records/boards`,{method:"POST",headers:API_HEADERS,body:JSON.stringify([{data:state}])});if(!r.ok)throw new Error("POST failed: "+r.status);const c=await r.json();if(c&&c.length>0)boardId=c[0].id}setStatus("Saved")}catch(e){console.error("Save error:",e);setStatus("Saved locally (offline)")}}
 
 function scheduleSave(){setStatus("Saving...");clearTimeout(saveTimer);saveTimer=setTimeout(saveBoardToAPI,800)}
+
+const DEFAULT_BOARD={items:[{id:"dream",type:"card",x:480,y:60,title:"THE DREAM",tag:"NORTH STAR",body:"Tap to edit now describe the goal"},{id:"note1",type:"note",x:80,y:90,text:"Tap any text to edit. Drag me."},{id:"card1",type:"card",x:80,y:280,title:"LEAD 01",tag:"RESEARCH",body:"Map the role, the path, the gaps."}],connections:[]};
 </script>
