@@ -1,6 +1,6 @@
 # Memory — Career Case Board Build
 
-Last updated: June 22, 2026
+Last updated: June 23, 2026
 
 ## What was built
 
@@ -9,7 +9,8 @@ Last updated: June 22, 2026
 - Removed `.git` from the Downloads root directory
 - Linked to InsForge project **"case board"** (`m9t44d3y.us-east`)
 - Created `boards` table in InsForge with schema: `id UUID, data JSONB, created_at TIMESTAMPTZ, updated_at TIMESTAMPTZ`
-- Initialized git repo with 32 commits, pointing to `https://github.com/samuelxanda/career-case-board.git`
+- Initialized git repo with 33 commits, pointing to `https://github.com/samuelxanda/career-case-board.git`
+- Pushed all commits to GitHub (`main` branch tracking `origin/main`)
 
 ### Files created/modified
 - **`career-caseboard-interactive.html`** — Complete interactive corkboard app (single-file, no dependencies)
@@ -19,6 +20,7 @@ Last updated: June 22, 2026
 - **`AGENTS.md`** — InsForge agent guidance with project URL and SDK patterns
 - **`.gitignore`** — Standard ignores (node_modules, .env, .DS_Store, logs, dist)
 - **`build.sh`** — Build script for incremental project construction with granular commits
+- **`memory.md`** — Session memory tracking
 
 ### Features completed
 
@@ -52,19 +54,15 @@ Last updated: June 22, 2026
 
 ## Current state
 
-- **32 commits** in the repo, clean working tree
-- **NOT pushed to GitHub yet** — remote is configured but `git push` hasn't been run
+- **33 commits**, clean working tree
+- **Pushed to GitHub** — `https://github.com/samuelxanda/career-case-board`
 - All features are fully implemented and tested via curl to the InsForge API
 - The `boards` table has a test record from earlier API testing
 - The InsForge project is authenticated as `kamanziolvie@gmail.com`
 
 ## Next session starts with
 
-Push the repo to GitHub:
-```
-cd /home/m25/Downloads/career-case-board
-git push -u origin main
-```
+Open `career-caseboard-interactive.html` in a browser to verify the app works, or address open questions below.
 
 ## Open questions
 
