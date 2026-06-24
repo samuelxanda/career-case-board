@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useEffect } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   ReactFlow,
   Background,
@@ -7,10 +7,12 @@ import {
   type Node,
   type Edge,
   type NodeTypes,
+  type NodeChange,
   type Connection,
-  useReactFlow,
+  applyNodeChanges,
+  applyEdgeChanges,
+  type EdgeChange,
   ReactFlowProvider,
-  Panel,
   MarkerType,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
@@ -29,7 +31,6 @@ const nodeTypes: NodeTypes = {
 };
 
 function CanvasInner() {
-  const reactFlow = useReactFlow();
   const boardItems = useBoardStore((s) => s.items);
   const boardConnections = useBoardStore((s) => s.connections);
   const updateItem = useBoardStore((s) => s.updateItem);
@@ -41,90 +42,96 @@ function CanvasInner() {
   const connectMode = useUiStore((s) => s.connectMode);
   const armedPinId = useUiStore((s) => s.armedPinId);
   const setArmedPin = useUiStore((s) => s.setArmedPin);
-  const hintVisible = useUiStore((s) => s.hintVisible);
 
   const saveTimer = useRef<ReturnType<typeof setTimeout>>();
+
+  // Local node/edge state for smooth React Flow interactions
+  const [rfNodes, setRfNodes] = useState<Node[]>([]);
+  const [rfEdges, setRfEdges] = useState<Edge[]>([]);
 
   const scheduleSave = useCallback(() => {
     clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => saveBoard(), 800);
   }, [saveBoard]);
 
-  // Convert board items to React Flow nodes
-  const nodes: Node[] = useMemo(() => {
-    return boardItems.map((item) => ({
-      id: item.id,
-      type: item.type,
-      position: { x: item.x, y: item.y },
-      data: {
-        ...item,
-        isArmed: armedPinId === item.id,
-        onUpdate: (id: string, data: Partial<BoardItem>) => {
-          updateItem(id, data);
-          scheduleSave();
-        },
-        onDelete: (id: string) => {
-          deleteItem(id);
-          scheduleSave();
-        },
-        onPinClick: (id: string) => {
-          if (!connectMode) return;
-          if (armedPinId === null) {
-            setArmedPin(id);
-          } else if (armedPinId === id) {
-            setArmedPin(null);
-          } else {
-            addConnection(armedPinId, id);
-            setArmedPin(null);
+  // Sync board store to React Flow local state
+  useMemo(() => {
+    setRfNodes(
+      boardItems.map((item) => ({
+        id: item.id,
+        type: item.type,
+        position: { x: item.x, y: item.y },
+        selected: false,
+        data: {
+          text: item.text,
+          tag: item.tag,
+          title: item.title,
+          body: item.body,
+          img: item.img,
+          name: item.name,
+          role: item.role,
+          isArmed: armedPinId === item.id,
+          onUpdate: (id: string, d: Partial<BoardItem>) => {
+            updateItem(id, d);
             scheduleSave();
-          }
-        },
-        onUpload: (id: string) => {
-          // Photo upload triggered from node
-          const input = document.createElement('input');
-          input.type = 'file';
-          input.accept = 'image/*';
-          input.onchange = (e) => {
-            const file = (e.target as HTMLInputElement).files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-              const img = new Image();
-              img.onload = () => {
-                const maxW = 280;
-                const scale = Math.min(1, maxW / img.width);
-                const w = img.width * scale;
-                const h = img.height * scale;
-                const canvas = document.createElement('canvas');
-                canvas.width = w;
-                canvas.height = h;
-                canvas.getContext('2d')!.drawImage(img, 0, 0, w, h);
-                const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
-                updateItem(id, { img: dataUrl });
-                scheduleSave();
-              };
-              img.src = ev.target!.result as string;
-            };
-            reader.readAsDataURL(file);
-          };
-          input.click();
-        },
-      } as Record<string, unknown>,
-    }));
+          },
+          onDelete: (id: string) => {
+            deleteItem(id);
+            scheduleSave();
+          },
+          onPinClick: (id: string) => {
+            if (!connectMode) return;
+            if (armedPinId === null) {
+              setArmedPin(id);
+            } else if (armedPinId === id) {
+              setArmedPin(null);
+            } else {
+              addConnection(armedPinId, id);
+              setArmedPin(null);
+              scheduleSave();
+            }
+          },
+        } as Record<string, unknown>,
+      }))
+    );
   }, [boardItems, armedPinId, connectMode, updateItem, deleteItem, addConnection, setArmedPin, scheduleSave]);
 
-  // Convert board connections to React Flow edges
-  const edges: Edge[] = useMemo(() => {
-    return boardConnections.map((conn) => ({
-      id: conn.id,
-      source: conn.from,
-      target: conn.to,
-      type: 'default',
-      style: { stroke: '#a4231c', strokeWidth: 2.5 },
-      markerEnd: { type: MarkerType.ArrowClosed, color: '#a4231c' },
-      focusable: false,
-    }));
+  useMemo(() => {
+    setRfEdges(
+      boardConnections.map((conn) => ({
+        id: conn.id,
+        source: conn.from,
+        target: conn.to,
+        type: 'default',
+        style: { stroke: '#a4231c', strokeWidth: 2.5 },
+        markerEnd: { type: MarkerType.ArrowClosed, color: '#a4231c' },
+      }))
+    );
   }, [boardConnections]);
+
+  const onNodesChange = useCallback(
+    (changes: NodeChange[]) => {
+      setRfNodes((nds) => {
+        const updated = applyNodeChanges(changes, nds);
+        // Sync position changes to board store
+        for (const change of changes) {
+          if (change.type === 'position' && change.dragging === false && change.position) {
+            updateItem(change.id, { x: change.position.x, y: change.position.y });
+            scheduleSave();
+          }
+        }
+        return updated;
+      });
+    },
+    [updateItem, scheduleSave]
+  );
+
+  const onEdgesChange = useCallback(
+    (changes: EdgeChange[]) => {
+      setRfEdges((eds) => applyEdgeChanges(changes, eds));
+    },
+    []
+  );
 
   const onConnect = useCallback(
     (connection: Connection) => {
@@ -144,12 +151,14 @@ function CanvasInner() {
     [connectMode, removeConnection, scheduleSave]
   );
 
-  const onNodeDragStop = useCallback(
-    (_: React.MouseEvent, node: Node) => {
-      updateItem(node.id, { x: node.position.x, y: node.position.y });
+  const onNodesDelete = useCallback(
+    (deletedNodes: Node[]) => {
+      for (const node of deletedNodes) {
+        deleteItem(node.id);
+      }
       scheduleSave();
     },
-    [updateItem, scheduleSave]
+    [deleteItem, scheduleSave]
   );
 
   const defaultEdgeOptions = useMemo(
@@ -162,12 +171,14 @@ function CanvasInner() {
 
   return (
     <ReactFlow
-      nodes={nodes}
-      edges={edges}
+      nodes={rfNodes}
+      edges={rfEdges}
       nodeTypes={nodeTypes}
+      onNodesChange={onNodesChange}
+      onEdgesChange={onEdgesChange}
       onConnect={onConnect}
       onEdgeClick={onEdgeClick}
-      onNodeDragStop={onNodeDragStop}
+      onNodesDelete={onNodesDelete}
       defaultEdgeOptions={defaultEdgeOptions}
       fitView
       fitViewOptions={{ padding: 0.3 }}
