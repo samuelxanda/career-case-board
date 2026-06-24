@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cork-light: #c49a6c;
+  --color-cork-dark: #2b1d12;
+  --color-cork-mid: #6a4426;
+  --color-cork-red: #a4231c;
+  --color-cork-gold: #e9dcc0;
+  --color-cork-note: #f7e07d;
+  --color-cork-card: #f5f0e1;
+
+  --font-script: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
+  --font-mono-cork: 'Courier New', Courier, monospace;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-mono-cork);
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
