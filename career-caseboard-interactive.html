@@ -131,6 +131,17 @@ function loadLocalBackup() {
   return null;
 }
 
+async function createBoardRecord(){
+  const res = await fetch(`${API_BASE}/api/database/records/boards`, {
+    method: 'POST',
+    headers: API_HEADERS,
+    body: JSON.stringify([{ data: state }]),
+  });
+  if (!res.ok) throw new Error(`POST failed: ${res.status}`);
+  const created = await res.json();
+  if (Array.isArray(created) && created.length > 0) boardId = created[0].id;
+}
+
 async function saveBoardToAPI(){
   try {
     saveToLocal(state);
@@ -140,16 +151,16 @@ async function saveBoardToAPI(){
         headers: API_HEADERS,
         body: JSON.stringify({ data: state, updated_at: new Date().toISOString() }),
       });
-      if (!res.ok) throw new Error(`PATCH failed: ${res.status}`);
+      // If the record vanished (deleted server-side), recreate it instead of
+      // getting stuck retrying a PATCH against a missing row.
+      if (res.status === 404 || res.status === 406) {
+        boardId = null;
+        await createBoardRecord();
+      } else if (!res.ok) {
+        throw new Error(`PATCH failed: ${res.status}`);
+      }
     } else {
-      const res = await fetch(`${API_BASE}/api/database/records/boards`, {
-        method: 'POST',
-        headers: API_HEADERS,
-        body: JSON.stringify([{ data: state }]),
-      });
-      if (!res.ok) throw new Error(`POST failed: ${res.status}`);
-      const created = await res.json();
-      if (created && created.length > 0) boardId = created[0].id;
+      await createBoardRecord();
     }
     setStatus('Saved');
   } catch(e) {
@@ -180,8 +191,9 @@ async function loadState(){
       `${API_BASE}/api/database/records/boards?order=created_at.desc&limit=1`,
       { headers: { 'Authorization': `Bearer ${API_KEY}` } }
     );
+    if (!res.ok) throw new Error(`GET failed: ${res.status}`);
     const boards = await res.json();
-    if (boards && boards.length > 0) {
+    if (Array.isArray(boards) && boards.length > 0) {
       boardId = boards[0].id;
       state = boards[0].data || { items: [], connections: [] };
       if (!state.items) state.items = [];
@@ -298,7 +310,9 @@ function attachDrag(el, item){
   });
   el.addEventListener('pointermove', (e)=>{
     if(!dragging) return;
-    const dx = e.clientX - startX, dy = e.clientY - startY;
+    // Screen movement must be divided by the current zoom to convert it
+    // into board-space, otherwise items lag behind the cursor when zoomed.
+    const dx = (e.clientX - startX) / zoom, dy = (e.clientY - startY) / zoom;
     item.x = origX + dx; item.y = origY + dy;
     el.style.left = item.x+'px'; el.style.top = item.y+'px';
     redrawLines();
@@ -333,7 +347,13 @@ function pinCenter(itemId){
   const pin = el.querySelector('.pin');
   const br = board.getBoundingClientRect();
   const pr = pin.getBoundingClientRect();
-  return { x: pr.left + pr.width/2 - br.left, y: pr.top + pr.height/2 - br.top };
+  // getBoundingClientRect() returns screen pixels (already scaled by zoom).
+  // The <svg> lives inside the scaled board, so divide by zoom to convert
+  // back to board-space coordinates and avoid double-scaling the lines.
+  return {
+    x: (pr.left + pr.width/2 - br.left) / zoom,
+    y: (pr.top + pr.height/2 - br.top) / zoom,
+  };
 }
 
 function redrawLines(){
@@ -426,8 +446,10 @@ connectBtn.addEventListener('click', ()=>{
 document.getElementById('resetBtn').addEventListener('click', async ()=>{
   if(!confirm('Clear the whole board? This cannot be undone.')) return;
   state = { items: [], connections: [] };
-  boardId = null;
+  // Keep boardId so the existing record is overwritten in place instead of
+  // spawning a new orphaned board row on every reset.
   renderAll();
+  updateTransform();
   await saveBoardToAPI();
 });
 
