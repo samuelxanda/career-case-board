@@ -1,6 +1,6 @@
 // Career Case Board — Service Worker
 // Cache name with version for easy updates
-const CACHE = "caseboard-v1";
+const CACHE = "caseboard-v2";
 const STATIC_ASSETS = [
   "career-caseboard-interactive.html",
   "manifest.json",
@@ -32,16 +32,23 @@ self.addEventListener("activate", (event) => {
 
 // Fetch: network-first for API, cache-first for static
 self.addEventListener("fetch", (event) => {
-  const url = new URL(event.request.url);
+  const request = event.request;
+
+  // The Cache API only supports GET. Let every other method (POST/PATCH/
+  // DELETE the app uses to persist boards) pass straight through to the
+  // network so cache.put() never throws on an unsupported request.
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
 
   // InsForge API requests — network-first with cache fallback
   if (url.hostname.includes("insforge.app")) {
-    event.respondWith(networkFirst(event.request));
+    event.respondWith(networkFirst(request));
     return;
   }
 
   // Static assets (HTML, manifest) — cache-first
-  event.respondWith(cacheFirst(event.request));
+  event.respondWith(cacheFirst(request));
 });
 
 async function cacheFirst(request) {
@@ -70,10 +77,12 @@ async function networkFirst(request) {
   } catch {
     const cached = await caches.match(request);
     if (cached) return cached;
-    // Return last known board state from cache as fallback
-    return new Response(
-      JSON.stringify({ data: { items: [], connections: [] } }),
-      { status: 200, headers: { "Content-Type": "application/json" } }
-    );
+    // Offline with nothing cached: hand back an empty result set. The app
+    // reads the board list as a JSON array, so the shape must be an array
+    // (not an object) or the fallback would be silently ignored.
+    return new Response("[]", {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 }
