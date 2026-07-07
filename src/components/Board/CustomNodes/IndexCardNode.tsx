@@ -1,8 +1,8 @@
 import { memo, useCallback } from 'react';
-import type { NodeProps } from '@xyflow/react';
+import type { Node, NodeProps } from '@xyflow/react';
 import { Handle, Position } from '@xyflow/react';
 
-export interface IndexCardData {
+export type IndexCardData = {
   tag: string;
   title: string;
   body: string;
@@ -10,9 +10,11 @@ export interface IndexCardData {
   onDelete?: (id: string) => void;
   onPinClick?: (id: string) => void;
   isArmed?: boolean;
-}
+};
 
-function IndexCardNode({ id, data, selected }: NodeProps<IndexCardData>) {
+export type IndexCardType = Node<IndexCardData, 'card'>;
+
+function IndexCardNode({ id, data, selected }: NodeProps<IndexCardType>) {
   const makeHandler = useCallback(
     (field: 'tag' | 'title' | 'body') =>
       (e: React.FormEvent<HTMLDivElement>) => {

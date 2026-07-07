@@ -1,16 +1,18 @@
 import { memo, useCallback } from 'react';
-import type { NodeProps } from '@xyflow/react';
+import type { Node, NodeProps } from '@xyflow/react';
 import { Handle, Position } from '@xyflow/react';
 
-export interface StickyNoteData {
+export type StickyNoteData = {
   text: string;
   onUpdate?: (id: string, data: { text?: string }) => void;
   onDelete?: (id: string) => void;
   onPinClick?: (id: string) => void;
   isArmed?: boolean;
-}
+};
 
-function StickyNoteNode({ id, data, selected }: NodeProps<StickyNoteData>) {
+export type StickyNoteType = Node<StickyNoteData, 'note'>;
+
+function StickyNoteNode({ id, data, selected }: NodeProps<StickyNoteType>) {
   const handleInput = useCallback(
     (e: React.FormEvent<HTMLDivElement>) => {
       data.onUpdate?.(id, { text: (e.target as HTMLDivElement).textContent || '' });

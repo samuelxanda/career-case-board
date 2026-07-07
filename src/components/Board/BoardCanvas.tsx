@@ -43,7 +43,7 @@ function CanvasInner() {
   const armedPinId = useUiStore((s) => s.armedPinId);
   const setArmedPin = useUiStore((s) => s.setArmedPin);
 
-  const saveTimer = useRef<ReturnType<typeof setTimeout>>();
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // Local node/edge state for smooth React Flow interactions
   const [rfNodes, setRfNodes] = useState<Node[]>([]);

@@ -114,7 +114,7 @@ export const useBoardStore = create<BoardStoreState>((set, get) => ({
   loadBoard: async (id) => {
     set({ loading: true });
     try {
-      const board = await apiGet<{ id: string; name: string; data: BoardState; items: BoardItem[]; connections: Connection[] }>(
+      await apiGet<{ id: string; name: string; data: BoardState; items: BoardItem[]; connections: Connection[] }>(
         `/api/database/records/boards?id=eq.${id}`
       );
       // TODO: handle normalized data model once migrated

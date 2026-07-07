@@ -55,29 +55,47 @@ export async function apiDelete(path: string): Promise<void> {
   if (!res.ok) throw new Error(`DELETE ${path} failed: ${res.status}`);
 }
 
+async function extractError(res: Response, fallback: string): Promise<string> {
+  try {
+    const body = await res.json();
+    return body?.message || body?.error || body?.detail || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function extractToken(data: Record<string, unknown>): string | undefined {
+  return (
+    (data.accessToken as string) ||
+    ((data.session as { access_token?: string })?.access_token) ||
+    (data.access_token as string) ||
+    undefined
+  );
+}
+
 export async function login(email: string, password: string): Promise<string> {
-  const res = await fetch(`${API_BASE}/api/auth/login`, {
+  const res = await fetch(`${API_BASE}/api/auth/sessions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password }),
   });
-  if (!res.ok) throw new Error('Login failed');
+  if (!res.ok) throw new Error(await extractError(res, 'Login failed'));
   const data = await res.json();
-  const token = data.session?.access_token || data.access_token;
+  const token = extractToken(data);
   if (!token) throw new Error('No token returned');
   setSessionToken(token);
   return token;
 }
 
 export async function signup(email: string, password: string): Promise<string> {
-  const res = await fetch(`${API_BASE}/api/auth/signup`, {
+  const res = await fetch(`${API_BASE}/api/auth/users`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password }),
   });
-  if (!res.ok) throw new Error('Signup failed');
+  if (!res.ok) throw new Error(await extractError(res, 'Signup failed'));
   const data = await res.json();
-  const token = data.session?.access_token || data.access_token;
+  const token = extractToken(data);
   if (token) {
     setSessionToken(token);
     return token;

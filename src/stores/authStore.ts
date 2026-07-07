@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { login as apiLogin, signup as apiSignup, setSessionToken, logout } from '../lib/insforge';
+import { login as apiLogin, signup as apiSignup, setSessionToken } from '../lib/insforge';
 
 interface AuthState {
   token: string | null;

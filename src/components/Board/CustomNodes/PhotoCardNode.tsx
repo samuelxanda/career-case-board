@@ -1,8 +1,8 @@
 import { memo, useCallback, useRef } from 'react';
-import type { NodeProps } from '@xyflow/react';
+import type { Node, NodeProps } from '@xyflow/react';
 import { Handle, Position } from '@xyflow/react';
 
-export interface PhotoCardData {
+export type PhotoCardData = {
   img?: string;
   name: string;
   role: string;
@@ -11,9 +11,11 @@ export interface PhotoCardData {
   onPinClick?: (id: string) => void;
   onUpload?: (id: string) => void;
   isArmed?: boolean;
-}
+};
 
-function PhotoCardNode({ id, data, selected }: NodeProps<PhotoCardData>) {
+export type PhotoCardType = Node<PhotoCardData, 'photo'>;
+
+function PhotoCardNode({ id, data, selected }: NodeProps<PhotoCardType>) {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const handleName = useCallback(
