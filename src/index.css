@@ -4,12 +4,17 @@
   --color-cork-light: #c49a6c;
   --color-cork-dark: #2b1d12;
   --color-cork-mid: #6a4426;
+  --color-cork-toolbar: #54341c;
   --color-cork-red: #a4231c;
   --color-cork-gold: #e9dcc0;
   --color-cork-note: #f7e07d;
   --color-cork-card: #f5f0e1;
+  --color-cork-ink: #2b2118;
+  --color-cork-border: #b8a064;
+  --color-cork-note-ink: #332b00;
+  --color-cork-photo-bg: #4a4a4a;
 
-  --font-script: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
+  --font-script: 'Segoe Print', 'Bradley Hand', cursive;
   --font-mono-cork: 'Courier New', Courier, monospace;
 }
 
@@ -23,7 +28,80 @@ body {
 }
 
 #root {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
+}
+
+/* Focus rings for keyboard users */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[contenteditable]:focus-visible {
+  outline: 2px solid var(--color-cork-gold);
+  outline-offset: 2px;
+}
+
+.btn-focus {
+  @apply cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cork-gold;
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.7; }
+}
+
+.skeleton {
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  background: color-mix(in srgb, var(--color-cork-gold) 20%, transparent);
+  border-radius: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+    opacity: 0.5;
+  }
+  .active\:translate-y-\[1px\]:active {
+    transform: none;
+  }
+  .pin-idle {
+    animation: none;
+  }
+}
+
+@keyframes pin-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.35), 0 3px 4px rgba(0, 0, 0, 0.45); }
+  50% { box-shadow: 0 0 0 6px rgba(255, 215, 0, 0.2), 0 3px 4px rgba(0, 0, 0, 0.45); }
+}
+
+.pin-idle {
+  animation: none;
+}
+
+.react-flow__edge-path {
+  cursor: pointer;
+}
+
+/* Strings drape over cards; only the yarn stroke captures clicks (tap to remove) */
+.react-flow__edges {
+  pointer-events: none;
+}
+
+.react-flow__edge {
+  pointer-events: visibleStroke;
+}
+
+.string-edge {
+  pointer-events: visibleStroke;
 }

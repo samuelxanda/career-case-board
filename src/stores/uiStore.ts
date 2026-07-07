@@ -9,61 +9,46 @@ interface UiState {
   connectMode: boolean;
   armedPinId: string | null;
   searchQuery: string;
-  activeTags: string[];
-  showTagFilter: boolean;
-  zoom: number;
-  panX: number;
-  panY: number;
   undoStack: UndoEntry[];
   redoStack: UndoEntry[];
-  hintVisible: boolean;
+  hideUnverified: boolean;
+  pendingRelType: string;
+  pendingConfidence: 'confirmed' | 'suspected' | 'unverified';
+  editingItemIds: Record<string, boolean>;
+  connectFeedback: string | null;
 
   setConnectMode: (mode: boolean) => void;
   setArmedPin: (id: string | null) => void;
   setSearchQuery: (q: string) => void;
-  toggleTag: (tag: string) => void;
-  setShowTagFilter: (show: boolean) => void;
-  setZoom: (zoom: number) => void;
-  setPan: (x: number, y: number) => void;
   pushUndo: (entry: UndoEntry) => void;
   popUndo: () => UndoEntry | null;
   pushRedo: (entry: UndoEntry) => void;
   popRedo: () => UndoEntry | null;
   clearRedo: () => void;
-  setHintVisible: (visible: boolean) => void;
+  setHideUnverified: (hide: boolean) => void;
+  setPendingRelType: (t: string) => void;
+  setPendingConfidence: (c: 'confirmed' | 'suspected' | 'unverified') => void;
+  setItemEditing: (id: string, editing: boolean) => void;
+  setConnectFeedback: (msg: string | null) => void;
 }
 
 export const useUiStore = create<UiState>((set, get) => ({
   connectMode: false,
   armedPinId: null,
   searchQuery: '',
-  activeTags: [],
-  showTagFilter: false,
-  zoom: 1,
-  panX: 0,
-  panY: 0,
   undoStack: [],
   redoStack: [],
-  hintVisible: false,
+  hideUnverified: false,
+  pendingRelType: 'related',
+  pendingConfidence: 'confirmed' as const,
+  editingItemIds: {},
+  connectFeedback: null,
 
-  setConnectMode: (mode) => set({ connectMode: mode, armedPinId: null }),
+  setConnectMode: (mode) => set({ connectMode: mode, armedPinId: null, connectFeedback: null }),
 
   setArmedPin: (id) => set({ armedPinId: id }),
 
   setSearchQuery: (q) => set({ searchQuery: q }),
-
-  toggleTag: (tag) =>
-    set((state) => ({
-      activeTags: state.activeTags.includes(tag)
-        ? state.activeTags.filter((t) => t !== tag)
-        : [...state.activeTags, tag],
-    })),
-
-  setShowTagFilter: (show) => set({ showTagFilter: show }),
-
-  setZoom: (zoom) => set({ zoom: Math.min(4, Math.max(0.15, zoom)) }),
-
-  setPan: (x, y) => set({ panX: x, panY: y }),
 
   pushUndo: (entry) =>
     set((state) => ({
@@ -93,5 +78,19 @@ export const useUiStore = create<UiState>((set, get) => ({
 
   clearRedo: () => set({ redoStack: [] }),
 
-  setHintVisible: (visible) => set({ hintVisible: visible }),
+  setHideUnverified: (hide) => set({ hideUnverified: hide }),
+
+  setPendingRelType: (t) => set({ pendingRelType: t }),
+
+  setPendingConfidence: (c) => set({ pendingConfidence: c }),
+
+  setItemEditing: (id, editing) =>
+    set((s) => {
+      const next = { ...s.editingItemIds };
+      if (editing) next[id] = true;
+      else delete next[id];
+      return { editingItemIds: next };
+    }),
+
+  setConnectFeedback: (msg) => set({ connectFeedback: msg }),
 }));

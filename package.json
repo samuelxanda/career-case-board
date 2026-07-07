@@ -10,22 +10,25 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@insforge/sdk": "^1.4.2",
     "@xyflow/react": "^12.11.1",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "uuid": "^14.0.1",
+    "react-router-dom": "^7.18.1",
     "zustand": "^5.0.14"
   },
   "devDependencies": {
+    "@insforge/sdk": "^1.4.3",
     "@tailwindcss/vite": "^4.3.1",
     "@types/node": "^24.13.2",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.2",
+    "html-to-image": "^1.11.13",
     "oxlint": "^1.69.0",
     "tailwindcss": "^4.3.1",
     "typescript": "~6.0.2",
-    "vite": "^8.1.0"
+    "vercel": "^54.21.1",
+    "vite": "^8.1.0",
+    "vite-plugin-pwa": "^1.3.0"
   }
 }

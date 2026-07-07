@@ -1,19 +1,27 @@
 import { create } from 'zustand';
-import { login as apiLogin, signup as apiSignup, setSessionToken } from '../lib/insforge';
+import {
+  login as apiLogin,
+  signup as apiSignup,
+  setSessionToken,
+  fetchCurrentUser,
+  insforge,
+} from '../lib/insforge';
 
 interface AuthState {
   token: string | null;
+  userId: string | null;
   user: { email: string } | null;
   loading: boolean;
   error: string | null;
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, password: string) => Promise<void>;
   logout: () => void;
-  restoreSession: () => void;
+  restoreSession: () => Promise<void>;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
   token: null,
+  userId: null,
   user: null,
   loading: false,
   error: null,
@@ -23,7 +31,14 @@ export const useAuthStore = create<AuthState>((set) => ({
     try {
       const token = await apiLogin(email, password);
       localStorage.setItem('db_session_token', token);
-      set({ token, user: { email }, loading: false });
+      setSessionToken(token);
+      const profile = await fetchCurrentUser();
+      set({
+        token,
+        userId: profile?.id ?? null,
+        user: { email: profile?.email ?? email },
+        loading: false,
+      });
     } catch (e) {
       set({ error: (e as Error).message, loading: false });
     }
@@ -35,7 +50,14 @@ export const useAuthStore = create<AuthState>((set) => ({
       const token = await apiSignup(email, password);
       if (token) {
         localStorage.setItem('db_session_token', token);
-        set({ token, user: { email }, loading: false });
+        setSessionToken(token);
+        const profile = await fetchCurrentUser();
+        set({
+          token,
+          userId: profile?.id ?? null,
+          user: { email: profile?.email ?? email },
+          loading: false,
+        });
       } else {
         set({ loading: false, error: 'Signup successful — check email to verify' });
       }
@@ -47,14 +69,19 @@ export const useAuthStore = create<AuthState>((set) => ({
   logout: () => {
     localStorage.removeItem('db_session_token');
     setSessionToken(null);
-    set({ token: null, user: null });
+    insforge.auth.signOut();
+    set({ token: null, userId: null, user: null });
   },
 
-  restoreSession: () => {
+  restoreSession: async () => {
     const token = localStorage.getItem('db_session_token');
-    if (token) {
-      setSessionToken(token);
-      set({ token });
-    }
+    if (!token) return;
+    setSessionToken(token);
+    const profile = await fetchCurrentUser();
+    set({
+      token,
+      userId: profile?.id ?? null,
+      user: profile ? { email: profile.email } : null,
+    });
   },
 }));

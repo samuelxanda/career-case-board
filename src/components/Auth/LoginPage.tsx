@@ -30,7 +30,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <h1 className="text-center text-xl font-bold text-[#2b2118] mb-1 font-[monospace]">
+        <h1 className="text-center text-xl font-bold text-cork-ink mb-1 font-[monospace]">
           DETECTIVE BOARD
         </h1>
         <p className="text-center text-xs text-cork-red tracking-[1px] font-bold mb-6 font-[monospace]">
@@ -39,28 +39,32 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-[#2b2118] mb-1 font-[monospace]">
+            <label htmlFor="login-email" className="block text-xs font-bold text-cork-ink mb-1 font-[monospace]">
               EMAIL
             </label>
             <input
+              id="login-email"
               type="email"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 border border-[#b8a064] rounded bg-white text-sm outline-none focus:ring-2 focus:ring-cork-red/30 focus:border-cork-red font-[monospace]"
+              className="w-full px-3 py-2 border border-cork-border rounded bg-white text-sm font-[monospace] min-h-[44px]"
               placeholder="you@example.com"
               required
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#2b2118] mb-1 font-[monospace]">
+            <label htmlFor="login-password" className="block text-xs font-bold text-cork-ink mb-1 font-[monospace]">
               PASSWORD
             </label>
             <input
+              id="login-password"
               type="password"
+              autoComplete={isSignup ? 'new-password' : 'current-password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3 py-2 border border-[#b8a064] rounded bg-white text-sm outline-none focus:ring-2 focus:ring-cork-red/30 focus:border-cork-red font-[monospace]"
+              className="w-full px-3 py-2 border border-cork-border rounded bg-white text-sm font-[monospace] min-h-[44px]"
               placeholder="••••••••"
               required
               minLength={6}
@@ -76,16 +80,16 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-cork-mid text-cork-gold font-bold py-2.5 rounded shadow-md hover:brightness-110 active:translate-y-[1px] disabled:opacity-50 font-[monospace] text-sm tracking-wider cursor-pointer"
+            className="w-full bg-cork-mid text-cork-gold font-bold py-2.5 rounded shadow-md hover:brightness-110 active:translate-y-[1px] disabled:opacity-50 font-[monospace] text-sm tracking-wider btn-focus"
           >
-            {loading ? '...' : isSignup ? 'CREATE ACCOUNT' : 'SIGN IN'}
+            {loading ? 'Signing in…' : isSignup ? 'CREATE ACCOUNT' : 'SIGN IN'}
           </button>
         </form>
 
         <div className="mt-4 text-center">
           <button
             onClick={() => setIsSignup(!isSignup)}
-            className="text-xs text-cork-red font-bold hover:underline cursor-pointer bg-transparent border-none font-[monospace]"
+            className="text-xs text-cork-red font-bold hover:underline btn-focus bg-transparent border-none font-[monospace]"
           >
             {isSignup ? 'Already have an account? Sign in' : "Don't have an account? Create one"}
           </button>
